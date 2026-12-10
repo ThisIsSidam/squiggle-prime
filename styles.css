@@ -1,0 +1,36 @@
+/* Text wrapped in a marker character is shown plain: a marker like _ or * would otherwise make
+   Obsidian render it in italics. Obsidian's own rule is `.cm-em { font-style: italic }`, so these
+   two-class selectors win on specificity alone. */
+.squiggle-prime-marked,
+.squiggle-prime-marked.cm-em,
+.squiggle-prime-marked .cm-em {
+  font-style: normal;
+}
+
+.squiggle-prime-warning .setting-item-name,
+.squiggle-prime-warning .setting-item-description {
+  color: var(--text-warning);
+}
+
+/* Squiggle look. The spellchecker draws the squiggle itself, so only these pseudo-elements can restyle
+   it, and they accept only colors, backgrounds and text decoration (no fonts). The editor extension puts
+   the classes on the editor root of notes in the chosen folders while "Change squiggle look" is on; the
+   plugin sets the variables on <body>. The fallbacks are the default settings. */
+.squiggle-prime-look ::spelling-error,
+.squiggle-prime-look ::grammar-error {
+  text-decoration-line: var(--squiggle-prime-underline-line, underline);
+  text-decoration-style: var(--squiggle-prime-underline-style, wavy);
+  text-decoration-color: var(--squiggle-prime-underline-color, #e93147);
+  text-decoration-thickness: var(--squiggle-prime-underline-thickness, 1px);
+}
+
+.squiggle-prime-look.squiggle-prime-text-color ::spelling-error,
+.squiggle-prime-look.squiggle-prime-text-color ::grammar-error {
+  color: var(--squiggle-prime-text-color, #e93147);
+}
+
+/* Semi-transparent, like Obsidian's own highlights, so the text stays readable in light and dark themes. */
+.squiggle-prime-look.squiggle-prime-highlight ::spelling-error,
+.squiggle-prime-look.squiggle-prime-highlight ::grammar-error {
+  background-color: color-mix(in srgb, var(--squiggle-prime-highlight-color, #ffd000) 40%, transparent);
+}

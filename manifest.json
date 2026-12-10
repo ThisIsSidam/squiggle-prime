@@ -1,0 +1,9 @@
+{
+  "id": "squiggle-prime",
+  "name": "Squiggle Prime",
+  "version": "0.1.0",
+  "minAppVersion": "1.4.0",
+  "description": "Remove spellcheck squiggles from marked, capitalized, bold and italic words in the folders you choose, and change how the remaining squiggles look.",
+  "author": "Anshu Kumar Singh",
+  "isDesktopOnly": false
+}

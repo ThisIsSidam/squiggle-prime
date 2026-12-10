@@ -1,0 +1,24 @@
+{
+  "name": "squiggle-prime",
+  "version": "0.1.0",
+  "description": "Removes spellcheck squiggles from marked, capitalized, bold and italic text in chosen folders, and restyles the squiggles that remain.",
+  "author": "Anshu Kumar Singh",
+  "main": "main.js",
+  "private": true,
+  "scripts": {
+    "dev": "node esbuild.config.mjs --watch",
+    "build": "node esbuild.config.mjs",
+    "test": "vitest run",
+    "typecheck": "tsc --noEmit --skipLibCheck && tsc --noEmit --skipLibCheck -p tests"
+  },
+  "license": "MIT",
+  "devDependencies": {
+    "@codemirror/state": "^6.7.6",
+    "@codemirror/view": "^6.43.13",
+    "@types/node": "^26.6.6",
+    "esbuild": "^0.28.2",
+    "obsidian": "^1.14.4",
+    "typescript": "^7.0.2",
+    "vitest": "^5.1.0"
+  }
+}
