@@ -126,24 +126,26 @@ describe("getControlValue / setControlValue", () => {
 });
 
 describe("marker warning row", () => {
-  it("is always rendered (no visible predicate), so it can be shown in place later", () => {
+  it("is visible only while there is a warning", async () => {
     const { tab } = setup();
-    const row = tab.getSettingDefinitions().find((d) => (d as Def).render) as unknown as Def & { visible?: unknown };
-    expect(row.visible).toBeUndefined();
+    const row = tab.getSettingDefinitions().find((d) => (d as Def).render && (d as Def).name === "Marker warning") as unknown as Def & { visible?: () => boolean };
+    expect(row.visible?.()).toBe(false);
+    await tab.setControlValue("markers", "_");
+    expect(row.visible?.()).toBe(true);
   });
   it("updates in place and hides again when the native marker is removed", async () => {
     const { tab } = setup();
-    const row = tab.getSettingDefinitions().find((d) => (d as Def).render) as unknown as Def;
+    const row = tab.getSettingDefinitions().find((d) => (d as Def).render && (d as Def).name === "Marker warning") as unknown as Def;
     expect(row).toBeDefined();
-    const stub = { setName: vi.fn().mockReturnThis(), setDesc: vi.fn().mockReturnThis(), settingEl: { toggle: vi.fn(), addClass: vi.fn() } };
+    const stub = { setName: vi.fn().mockReturnThis(), setDesc: vi.fn().mockReturnThis(), settingEl: { toggleClass: vi.fn(), addClass: vi.fn() } };
     (row.render as (s: unknown, g: unknown) => void)(stub, {});
 
     await tab.setControlValue("markers", "_");
     expect(String(stub.setDesc.mock.lastCall?.[0])).toContain("_");
-    expect(stub.settingEl.toggle).toHaveBeenLastCalledWith(true);
+    expect(stub.settingEl.toggleClass).toHaveBeenLastCalledWith("squiggle-prime-hidden", false);
 
     await tab.setControlValue("markers", "/");
-    expect(stub.settingEl.toggle).toHaveBeenLastCalledWith(false);
+    expect(stub.settingEl.toggleClass).toHaveBeenLastCalledWith("squiggle-prime-hidden", true);
   });
 });
 
@@ -151,7 +153,7 @@ describe("Squiggle look section", () => {
   it("is a group headed Squiggle look, holding every look row in order", () => {
     const { lookGroup } = setup();
     expect(lookGroup).toBeDefined();
-    expect(lookGroup?.items.map((d) => d.name)).toEqual(LOOK_ROWS.map(([name]) => name));
+    expect(lookGroup?.items.map((d) => d.name)).toEqual(["Compatibility note", ...LOOK_ROWS.map(([name]) => name)]);
   });
   it("uses the right control type and key for each look row", () => {
     const { byName } = setup();
