@@ -1,6 +1,6 @@
 {
   "name": "squiggle-prime",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Removes spellcheck squiggles from marked, capitalized, bold and italic text in chosen folders, and restyles the squiggles that remain.",
   "author": "Anshu Kumar Singh",
   "main": "main.js",
