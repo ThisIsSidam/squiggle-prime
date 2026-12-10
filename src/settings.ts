@@ -226,7 +226,9 @@ export class SquiggleSettingTab extends PluginSettingTab {
     const text = nativeMarkerWarning(this.host.settings.markers);
     setting.setDesc(text ?? "");
     setting.settingEl.toggleClass("squiggle-prime-hidden", text === null);
-    this.refreshDomState?.(); // re-evaluates the row's `visible` predicate on the 1.13+ settings page
+    // Re-evaluates the row's `visible` predicate on the 1.13+ settings page. Feature-detected, because
+    // the method does not exist on older versions that the manifest still supports.
+    (this as { refreshDomState?: () => void }).refreshDomState?.();
   }
 
   // ---- Imperative fallback for Obsidian older than 1.13 ----

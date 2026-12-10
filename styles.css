@@ -7,8 +7,8 @@
   font-style: normal;
 }
 
-.squiggle-prime-hidden {
-  display: none !important;
+.setting-item.squiggle-prime-hidden {
+  display: none;
 }
 
 .squiggle-prime-warning .setting-item-name,
