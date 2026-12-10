@@ -58,6 +58,8 @@ type LookRow = { name: string; desc: string } & (
 type LookKey = LookRow["key"];
 
 const LOOK_HEADING = "Squiggle look";
+const LOOK_NOTE =
+  "This restyles the spellchecker's own squiggle, which relies on browser features that older Obsidian versions only partly support. If your version is unsupported, these settings may have no effect.";
 
 const UNDERLINE_STYLE_LABELS: Record<UnderlineStyle, string> = {
   wavy: "Wavy",
@@ -151,13 +153,17 @@ export class SquiggleSettingTab extends PluginSettingTab {
         // exists to be shown in place when a native marker is typed, without re-rendering the tab.
         name: "Marker warning",
         searchable: false,
+        visible: () => nativeMarkerWarning(this.host.settings.markers) !== null,
         render: (setting) => this.renderWarning(setting),
       },
       ...TOGGLES.map((t) => ({ name: t.name, desc: t.desc, control: { type: "toggle" as const, key: t.key } })),
       {
         type: "group",
         heading: LOOK_HEADING,
-        items: LOOK_ROWS.map((row) => ({ name: row.name, desc: row.desc, control: lookControl(row) })),
+        items: [
+          { name: "Compatibility note", searchable: false, render: (setting: Setting) => void setting.setDesc(LOOK_NOTE) },
+          ...LOOK_ROWS.map((row) => ({ name: row.name, desc: row.desc, control: lookControl(row) })),
+        ],
       },
     ];
   }
@@ -219,7 +225,8 @@ export class SquiggleSettingTab extends PluginSettingTab {
     if (!setting) return;
     const text = nativeMarkerWarning(this.host.settings.markers);
     setting.setDesc(text ?? "");
-    setting.settingEl.toggle(text !== null);
+    setting.settingEl.toggleClass("squiggle-prime-hidden", text === null);
+    this.refreshDomState?.(); // re-evaluates the row's `visible` predicate on the 1.13+ settings page
   }
 
   // ---- Imperative fallback for Obsidian older than 1.13 ----
@@ -267,6 +274,7 @@ export class SquiggleSettingTab extends PluginSettingTab {
     }
 
     new Setting(containerEl).setName(LOOK_HEADING).setHeading();
+    new Setting(containerEl).setDesc(LOOK_NOTE);
     for (const row of LOOK_ROWS) this.displayLookRow(new Setting(containerEl).setName(row.name).setDesc(row.desc), row);
   }
 
@@ -285,7 +293,7 @@ export class SquiggleSettingTab extends PluginSettingTab {
         break;
       case "slider":
         setting.addSlider((slider) =>
-          slider.setLimits(MIN_THICKNESS, MAX_THICKNESS, 1).setValue(settings[row.key]).setDynamicTooltip().onChange(save),
+          slider.setLimits(MIN_THICKNESS, MAX_THICKNESS, 1).setValue(settings[row.key]).onChange(save),
         );
         break;
     }
